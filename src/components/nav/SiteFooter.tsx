@@ -79,7 +79,13 @@ export function SiteFooter() {
           <WheatSprig className="text-wheat h-5 w-auto" />© {new Date().getFullYear()} Pearl Bakery ·
           Leonardtown, Maryland
         </p>
-        <p>{/* [SITE CREDIT] */}Made with care in Southern Maryland.</p>
+        <p>
+          Made with care in Southern Maryland. Built and operated by{" "}
+          <a href="https://leeenterprisesunlimited.com" target="_blank" rel="noopener" className="underline underline-offset-4">
+            Lee Enterprises Unlimited
+          </a>
+          .
+        </p>
       </div>
     </footer>
   );
