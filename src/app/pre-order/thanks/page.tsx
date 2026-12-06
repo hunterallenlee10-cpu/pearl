@@ -37,7 +37,7 @@ function OrderTicket({ order, token, at }: { order: OrderView; token: string; at
         headingId={`o-${order.id}`}
         stamp={
           confirmed ? (
-            <span className="stamp font-display pointer-events-none absolute top-[calc(50%-1rem)] right-3 px-2 py-1 text-base uppercase sm:top-[calc(50%+5.25rem)] sm:right-auto sm:left-1/2 sm:-ml-[3.25rem] sm:px-2 sm:text-base">
+            <span className="stamp font-display pointer-events-none shrink-0 px-2 py-1 text-sm tracking-wide uppercase">
               Confirmed
             </span>
           ) : null

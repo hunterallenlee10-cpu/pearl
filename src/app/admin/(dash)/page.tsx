@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { requireAdmin } from "@/lib/admin";
 import { dropsOnDate, listOrders, nextPickupDate, listDrops } from "@/lib/admin-data";
-import { bakeLineText, bakeTotals } from "@/lib/bake";
+import { bakeOptionsText, bakeTotals } from "@/lib/bake";
 import { easternDate, formatPickup, formatPickupDay, formatDeadlineShort } from "@/lib/time";
 import { formatMoney } from "@/lib/pricing";
 import { twilioConfig } from "@/lib/config";
@@ -52,9 +52,7 @@ export default async function TodayPage() {
       status: o.status,
       unpaid: o.paymentMethod === "at_pickup" && !o.paidAt,
       totalCents: o.totalCents,
-      items: o.items
-        .map((i) => `${i.qty} × ${i.name}${i.options.length ? ` (${i.options.join(", ")})` : ""}`)
-        .join(", "),
+      items: o.items.map((i) => ({ qty: i.qty, name: i.name, options: i.options.join(", ") })),
       notes: o.notes,
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
@@ -73,14 +71,35 @@ export default async function TodayPage() {
         }
       />
 
-      {waiting.map((d) => (
-        <p key={d.id} className="bg-kraft mb-4 rounded-xl p-4">
-          <strong>{d.title}</strong> is open and your subscribers haven&apos;t heard yet.{" "}
-          <Link href={`/admin/drops/${d.id}#tell`} className="font-semibold underline underline-offset-2">
+      {waiting.length === 1 ? (
+        <p className="bg-kraft mb-4 rounded-xl p-4">
+          <strong>{waiting[0].title}</strong> is open and your subscribers haven&apos;t heard yet.{" "}
+          <Link
+            href={`/admin/drops/${waiting[0].id}#tell`}
+            className="font-semibold underline underline-offset-2"
+          >
             Tell them
           </Link>
         </p>
-      ))}
+      ) : waiting.length > 1 ? (
+        <div className="bg-kraft mb-4 rounded-xl p-4">
+          <p>
+            <strong>{waiting.length} open drops</strong> haven&apos;t been announced to your subscribers yet:
+          </p>
+          <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
+            {waiting.map((d) => (
+              <li key={d.id}>
+                <Link
+                  href={`/admin/drops/${d.id}#tell`}
+                  className="font-semibold underline underline-offset-2"
+                >
+                  Tell them about {d.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
 
       <dl className="mb-6 grid grid-cols-3 gap-3">
         {[
@@ -95,7 +114,7 @@ export default async function TodayPage() {
         ))}
       </dl>
 
-      <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1.4fr_1fr]">
         <Card>
           <h2 className="font-display text-crust mb-3 text-2xl">Pickup list</h2>
           {rows.length ? <PickupList rows={rows} /> : <Empty>No orders for this pickup yet.</Empty>}
@@ -109,9 +128,19 @@ export default async function TodayPage() {
               </Link>
             </div>
             {totals.length ? (
-              <ul className="space-y-1.5">
+              <ul className="space-y-2">
                 {totals.map((t) => (
-                  <li key={t.name}>{bakeLineText(t)}</li>
+                  <li key={t.name} className="flex gap-3">
+                    <span className="font-display text-crust w-8 shrink-0 text-right text-2xl leading-none">
+                      {t.qty}
+                    </span>
+                    <span>
+                      <span className="font-semibold">{t.name}</span>
+                      {t.options.length ? (
+                        <span className="text-crust-soft block text-sm">{bakeOptionsText(t)}</span>
+                      ) : null}
+                    </span>
+                  </li>
                 ))}
               </ul>
             ) : (
@@ -147,7 +176,8 @@ export default async function TodayPage() {
                       {d.title}
                     </Link>
                     <span className="text-crust-soft text-sm">
-                      {d.orderCount} orders · closes {formatDeadlineShort(new Date(d.closesAt))}
+                      {d.orderCount} {d.orderCount === 1 ? "order" : "orders"} · closes{" "}
+                      {formatDeadlineShort(new Date(d.closesAt))}
                     </span>
                   </li>
                 ))}

@@ -513,6 +513,21 @@ function CheckoutSteps({
         <div className="mt-4">
           <BasketGroups s={s} editable={false} />
         </div>
+        <dl className="border-crust/15 mt-4 space-y-1 border-t pt-3">
+          {tip > 0 && (
+            <div className="flex justify-between">
+              <dt>Tip</dt>
+              <dd>{formatMoneyExact(tip)}</dd>
+            </div>
+          )}
+          <div className="font-display flex justify-between text-xl">
+            <dt>{tip > 0 ? "Total" : "Subtotal"}</dt>
+            <dd>{formatMoneyExact(total)}</dd>
+          </div>
+        </dl>
+        {sum.groups.length > 1 && (
+          <p className="text-crust-soft mt-2 text-sm">One payment for {sum.groups.length} pickups.</p>
+        )}
       </aside>
     </div>
   );

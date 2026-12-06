@@ -74,7 +74,7 @@ export function PickupTicket({
         {footer}
       </div>
       <div aria-hidden className="ticket-tear h-[2px] w-full shrink-0 sm:h-auto sm:w-[2px]" />
-      <div className="relative flex shrink-0 items-center justify-center px-6 py-6 sm:w-(--stub) sm:flex-col sm:py-9">
+      <div className="relative flex shrink-0 items-center justify-center gap-6 px-6 py-6 sm:w-(--stub) sm:flex-col sm:gap-5 sm:py-9">
         <div className="text-center leading-none">
           <p className="eyebrow text-wheat-ink">Pick up</p>
           <p className="font-display mt-2 text-xl uppercase">{stubWeekday.format(day)}</p>

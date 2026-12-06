@@ -85,7 +85,7 @@ export default async function PreorderPage() {
       >
         <nav
           aria-label="On this page"
-          className="-mx-5 mt-6 flex [scrollbar-width:none] gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:mt-8 sm:flex-wrap sm:overflow-visible sm:px-0"
+          className="-mx-5 mt-6 flex [scrollbar-width:none] gap-2 overflow-x-auto [mask-image:linear-gradient(to_right,#000_82%,transparent)] px-5 pb-1 sm:mx-0 sm:mt-8 sm:flex-wrap sm:overflow-visible sm:[mask-image:none] sm:px-0"
         >
           {drops.map((d) => (
             <a

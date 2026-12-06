@@ -172,11 +172,12 @@ test("she sees both orders, the bake list adds up, one is picked up, the other c
 
   await page.goto(`/admin/bake?date=${wedOrder.drop.pickup_date}`);
   const list = page.locator("article");
-  await expect(list).toContainText("Organic sourdough sandwich bread: 2");
-  await expect(list).toContainText(/cinnamon swirl: 2/i);
-  await expect(list).toContainText("Classic Sourdough: 1");
-  await expect(list).toContainText(/loaf shape: 1/i);
-  await expect(list).toContainText("1 orders · 3 items");
+  const line = (name: string) => list.locator("li").filter({ hasText: name });
+  await expect(line("Organic sourdough sandwich bread")).toHaveText(
+    /^\s*2\s*Organic sourdough sandwich bread\s*cinnamon swirl: 2/i,
+  );
+  await expect(line("Classic Sourdough")).toHaveText(/^\s*1\s*Classic Sourdough\s*loaf shape: 1/i);
+  await expect(list).toContainText("1 order · 3 items");
 
   await page.goto(`/admin/orders/${wedOrder.id}`);
   await page.getByRole("button", { name: "Mark picked up" }).click();

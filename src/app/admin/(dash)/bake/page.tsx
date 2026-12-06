@@ -82,25 +82,30 @@ export default async function BakePage({
             {view === "packing" ? "Packing list" : "Bake list"}: {formatPickupDay(date)}
           </h1>
           <p className="text-crust-soft">
-            {pickup} · {drops.map((d) => d.title).join(", ")} · {orders.length} orders
-            {view === "bake" ? ` · ${pieces} items` : ""}
+            {pickup} · {drops.map((d) => d.title).join(", ")} · {orders.length}{" "}
+            {orders.length === 1 ? "order" : "orders"}
+            {view === "bake" ? ` · ${pieces} ${pieces === 1 ? "item" : "items"}` : ""}
           </p>
         </header>
         {!orders.length ? (
           <p className="text-crust-soft">No orders for this day yet.</p>
         ) : view === "bake" ? (
-          <ul className="space-y-2 text-lg print:text-base">
+          <ul className="divide-crust/10 divide-y text-lg print:text-base">
             {totals.map((t) => (
-              <li key={t.name} className="flex break-inside-avoid gap-3">
-                <span
-                  aria-hidden
-                  className="mt-1.5 size-4 shrink-0 rounded border-2 border-current print:inline-block"
-                />
+              <li
+                key={t.name}
+                className="flex min-h-14 break-inside-avoid items-center gap-4 py-2 print:min-h-0"
+              >
+                {/* a box to tick with a pen on the printed list */}
+                <span aria-hidden className="size-6 shrink-0 rounded-md border-2 border-current" />
+                <span className="font-display text-crust w-10 shrink-0 text-right text-3xl leading-none print:text-2xl">
+                  {t.qty}
+                </span>
                 <span>
-                  <strong>
-                    {t.name}: {t.qty}
-                  </strong>
-                  {t.options.length ? <span className="text-crust-soft"> ({bakeOptionsText(t)})</span> : null}
+                  <strong>{t.name}</strong>
+                  {t.options.length ? (
+                    <span className="text-crust-soft block text-base">{bakeOptionsText(t)}</span>
+                  ) : null}
                 </span>
               </li>
             ))}

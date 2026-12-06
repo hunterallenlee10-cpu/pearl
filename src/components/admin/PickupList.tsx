@@ -13,7 +13,7 @@ export type PickupRow = {
   status: string;
   unpaid: boolean;
   totalCents: number;
-  items: string;
+  items: { qty: number; name: string; options: string }[];
   notes: string | null;
 };
 
@@ -43,7 +43,14 @@ function Row({ o }: { o: PickupRow }) {
             {o.number}
           </Link>
         </p>
-        <p className="text-crust-soft">{o.items}</p>
+        <ul className="mt-1 space-y-0.5">
+          {o.items.map((i, n) => (
+            <li key={n}>
+              <strong className="inline-block min-w-6">{i.qty}</strong> {i.name}
+              {i.options ? <span className="text-crust-soft"> ({i.options})</span> : null}
+            </li>
+          ))}
+        </ul>
         {o.notes ? <p className="mt-1 text-sm italic">“{o.notes}”</p> : null}
         {o.unpaid ? (
           <p className="text-wheat-ink mt-1 text-sm font-semibold">

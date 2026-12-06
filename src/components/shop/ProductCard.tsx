@@ -28,7 +28,7 @@ export function ProductCard({
       <Link
         href={href}
         scroll={false}
-        className="relative block aspect-[4/5] overflow-hidden rounded-none"
+        className="relative block aspect-[4/3] overflow-hidden rounded-none sm:aspect-[4/5]"
         tabIndex={-1}
         aria-hidden
         data-cursor="view"
