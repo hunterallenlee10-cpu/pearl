@@ -48,8 +48,8 @@ ${groups.map(([k, where]) => `| \`${k.replace(/\|/g, "\\|")}\` | ${[...new Set(w
 
 ## Prices
 
-Only the Thanksgiving 2026 pre-order prices and the Butter Pecan Sticky Buns ($12, from the chalkboard)
-are shown. **${price.length} menu items** in \`src/content/menu.ts\` have no price yet (\`price: P\`, i.e. \`"[PRICE]"\`), which the site
+The pre-order shop's prices come from her Ovenbell listing (BUILD-SPEC.md section 3) and she edits them in the
+dashboard. On the menu page, only the Butter Pecan Sticky Buns ($12, from the chalkboard) show a price. **${price.length} menu items** in \`src/content/menu.ts\` have no price yet (\`price: P\`, i.e. \`"[PRICE]"\`), which the site
 never displays. Fill in real numbers there if you want prices on the menu page.
 
 ## Also decide
@@ -59,8 +59,13 @@ never displays. Fill in real numbers there if you want prices on the menu page.
   shows first name + last initial. Confirm the owner is happy to feature them.
 - **Logo colour**: the original logo's ink is a near-black brown and "BAKERY" is charcoal grey; the
   site uses the brief's crust brown (#5B3A24) for both. Say if it should match the original exactly.
-- **Thanksgiving form**: paste the real Google Form link into \`THANKSGIVING_FORM_URL\` in
-  \`src/content/preorders.ts\`. Until then the site's own request form is the only way to order.
+- **Thanksgiving form**: only used if the shop's database is ever unavailable during a campaign; the
+  Order Window replaces it. Leave \`THANKSGIVING_FORM_URL\` as is unless she wants the old form back.
+- **The Order Window** (her pre-order shop): the switch-over decisions are in SWITCH-FROM-OVENBELL.md:
+  payment mode and tips per drop, per-item limits, when the Wednesday drop opens, Christmas Eve pickup hours,
+  her Stripe account, texting registration (10DLC) and the hosting plan. In the dashboard, every seeded menu
+  item shows "Please check this item." until she has looked at it, and allergens stay hidden from customers
+  until she ticks "These are right".
 `;
 writeFileSync("CONTENT-TODO.md", md);
 console.log(`CONTENT-TODO.md: ${groups.length} placeholders, ${price.length} [PRICE] items`);

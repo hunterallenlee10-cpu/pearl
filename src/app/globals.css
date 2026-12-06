@@ -345,3 +345,129 @@ html.lenis body {
 .lenis.lenis-smooth [data-lenis-prevent] {
   overscroll-behavior: contain;
 }
+
+/* ── The Order Window: pickup ticket, confirmed stamp, sheets ───────────── */
+/* A kraft ticket: scalloped perforations top and bottom, and a notch where the stub tears off. */
+.ticket {
+  --hole: 5px;
+  --gap: 14px;
+  --stub: 7.5rem;
+  -webkit-mask:
+    radial-gradient(circle var(--hole) at 50% 0, #0000 97%, #000) top / var(--gap) 51% repeat-x,
+    radial-gradient(circle var(--hole) at 50% 100%, #0000 97%, #000) bottom / var(--gap) 51% repeat-x;
+  mask:
+    radial-gradient(circle var(--hole) at 50% 0, #0000 97%, #000) top / var(--gap) 51% repeat-x,
+    radial-gradient(circle var(--hole) at 50% 100%, #0000 97%, #000) bottom / var(--gap) 51% repeat-x;
+}
+.ticket-tear {
+  background-image: linear-gradient(to bottom, rgb(91 58 36 / 0.45) 50%, transparent 50%);
+  background-size: 2px 10px;
+  background-repeat: repeat-y;
+}
+@media (max-width: 639px) {
+  .ticket-tear {
+    background-image: linear-gradient(to right, rgb(91 58 36 / 0.45) 50%, transparent 50%);
+    background-size: 10px 2px;
+    background-repeat: repeat-x;
+  }
+}
+.stamp {
+  color: var(--color-wheat-ink);
+  border: 3px solid currentColor;
+  border-radius: 10px;
+  box-shadow:
+    inset 0 0 0 2px var(--color-kraft),
+    inset 0 0 0 4px currentColor;
+  transform: rotate(-12deg);
+  mix-blend-mode: multiply;
+  animation: stamp-press 0.55s var(--ease-dough) 0.35s both;
+}
+@keyframes stamp-press {
+  0% {
+    opacity: 0;
+    transform: rotate(-12deg) scale(1.9);
+  }
+  70% {
+    opacity: 1;
+    transform: rotate(-12deg) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-12deg) scale(1);
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+.sheet-panel {
+  animation: sheet-up 0.45s var(--ease-dough) both;
+}
+@media (min-width: 768px) {
+  .sheet-panel {
+    animation-name: sheet-in;
+  }
+}
+.sheet-backdrop {
+  animation: fade-in 0.3s linear both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-panel,
+  .sheet-backdrop {
+    animation: none;
+  }
+}
+@media print {
+  .no-print,
+  [data-nav],
+  footer,
+  .grain {
+    display: none !important;
+  }
+}
+
+/* ── Dashboard (/admin): the public nav and footer step aside; the site itself is unchanged ── */
+body:has([data-admin-shell]) [data-nav],
+body:has([data-admin-shell]) > footer {
+  display: none;
+}
+.admin-field {
+  width: 100%;
+  min-height: 2.875rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgb(91 58 36 / 0.28);
+  background: var(--color-flour);
+  padding: 0.6rem 0.85rem;
+  font-size: 1rem;
+  color: var(--color-espresso);
+}
+.admin-field:focus-visible {
+  outline: 2px solid var(--color-crust);
+  outline-offset: 2px;
+}
+.admin-card {
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow:
+    0 1px 0 rgb(91 58 36 / 0.06),
+    0 0 0 1px rgb(91 58 36 / 0.1);
+}
+@media print {
+  [data-admin-chrome] {
+    display: none !important;
+  }
+  [data-admin-shell] {
+    padding: 0 !important;
+  }
+}

@@ -7,5 +7,16 @@ export const launched = Boolean(process.env.NEXT_PUBLIC_SITE_URL);
 
 export default function robots(): MetadataRoute.Robots {
   if (!launched) return { rules: [{ userAgent: "*", disallow: "/" }] };
-  return { rules: [{ userAgent: "*", allow: "/" }], sitemap: `${siteUrl}/sitemap.xml`, host: siteUrl };
+  return {
+    rules: [
+      {
+        userAgent: "*",
+        allow: "/",
+        // personal pages (order tickets, preferences) and the owner dashboard
+        disallow: ["/admin", "/preferences", "/pre-order/checkout", "/pre-order/thanks", "/api/"],
+      },
+    ],
+    sitemap: `${siteUrl}/sitemap.xml`,
+    host: siteUrl,
+  };
 }

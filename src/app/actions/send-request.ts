@@ -2,6 +2,7 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { business } from "@/content/business";
+import { db, dbReady } from "@/lib/supabase/server";
 
 // One server action for every request form (pre-order, cinnamon roll cake, custom order).
 // Sends to the bakery via Resend when RESEND_API_KEY is set; otherwise hands back a prefilled
@@ -97,9 +98,27 @@ export async function sendRequest(_prev: SendResult | null, form: FormData): Pro
     };
   }
 
+  // Cake builder and custom requests also land in the dashboard's Quotes tab.
+  let saved = false;
+  if (dbReady() && d.kind !== "preorder") {
+    const { error } = await db()
+      .from("quote_requests")
+      .insert({
+        kind: d.kind,
+        name: d.name,
+        email: d.email.toLowerCase(),
+        phone: d.phone || null,
+        details: [d.items, d.details].filter(Boolean).join("\n"),
+        notes: d.notes,
+      });
+    if (error) console.error("quote request not saved", error.message);
+    else saved = true;
+  }
+
   const { subject, text } = compose(d);
   const mailto = `mailto:${business.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
   const key = process.env.RESEND_API_KEY;
+  if (!key && saved) return { ok: true, via: "email" };
   if (!key) {
     return {
       ok: false,

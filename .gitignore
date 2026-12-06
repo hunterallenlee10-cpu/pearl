@@ -10,3 +10,7 @@ next-env.d.ts
 # originals stay out of git once imported (processed images live in public/images)
 _source-photos/
 photos-*.zip
+
+# Playwright
+/test-results/
+/playwright-report/

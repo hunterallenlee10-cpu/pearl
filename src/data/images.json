@@ -1613,5 +1613,145 @@
     "dominantColor": "#b8b8b8",
     "hash": "eb6479ab21",
     "gradeKey": "[0.025,7,1.04,1.01,{\"widths\":[640,1080,1600,2400],\"avif\":{\"quality\":52,\"effort\":4},\"webp\":{\"quality\":76,\"effort\":5}}]"
+  },
+  "sourdough-bread-bowl": {
+    "id": "sourdough-bread-bowl",
+    "folder": "02-bread-and-savory",
+    "src": "/images/02-bread-and-savory/sourdough-bread-bowl",
+    "width": 1517,
+    "height": 1517,
+    "widths": [
+      640,
+      1080,
+      1517
+    ],
+    "alt": "A round sourdough loaf hollowed out into a bread bowl, its cut-off lid resting in front on brown gingham paper",
+    "position": "45% 50%",
+    "era": "present",
+    "isHero": false,
+    "blurDataURL": "data:image/webp;base64,UklGRn4AAABXRUJQVlA4IHIAAABwAgCdASoQABAAA4BaJbACdAYwT21OezIUB25AAP3Gip4+t7bxxwYLjL1RvUrZ8jt+D5axlNCTcWWk0U7JeZL8UV3K8fxPZOn6vyO6Pkj7Ft1NIgs0qoco7Rgj3SCV0WfSCR/16UuaMwNioU9CBmGQAAA=",
+    "dominantColor": "#683808",
+    "hash": "12da1b9f46",
+    "gradeKey": "[0.025,7,1.04,1.01,{\"widths\":[640,1080,1600,2400],\"avif\":{\"quality\":52,\"effort\":4},\"webp\":{\"quality\":76,\"effort\":5}}]"
+  },
+  "italian-herbs-cheeses-sourdough": {
+    "id": "italian-herbs-cheeses-sourdough",
+    "folder": "02-bread-and-savory",
+    "src": "/images/02-bread-and-savory/italian-herbs-cheeses-sourdough",
+    "width": 1600,
+    "height": 1600,
+    "widths": [
+      640,
+      1080,
+      1600
+    ],
+    "alt": "A hand holding up a golden sourdough loaf flecked with herbs and baked cheese, with a single long score",
+    "position": "50% 50%",
+    "era": "present",
+    "isHero": false,
+    "blurDataURL": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADQAQCdASoQABAAA4BaJbACdAC7yV6iAAD8yTRsVkmXSUfGRfIL9ocL4pE7NCw0aD5VG30IMSPI/M1X0HWa3dXHClqeR4atZQkPEk1zoNwQmhAA",
+    "dominantColor": "#886858",
+    "hash": "7d178286fd",
+    "gradeKey": "[0.025,7,1.04,1.01,{\"widths\":[640,1080,1600,2400],\"avif\":{\"quality\":52,\"effort\":4},\"webp\":{\"quality\":76,\"effort\":5}}]"
+  },
+  "gingerbread-cake": {
+    "id": "gingerbread-cake",
+    "folder": "04-sweets-rolls-cakes-pastries",
+    "src": "/images/04-sweets-rolls-cakes-pastries/gingerbread-cake",
+    "width": 1200,
+    "height": 1200,
+    "widths": [
+      640,
+      1080,
+      1200
+    ],
+    "alt": "A slice of three-layer gingerbread cake with thick white frosting between the layers",
+    "position": "50% 55%",
+    "era": "present",
+    "isHero": false,
+    "blurDataURL": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAQAgCdASoQABAAA4BaJbACdAYv/ut98CyAAP72B5CJCx6B0vdlEHcevgV2VAQvaX5sZnvCv3jYc1ENCZlCmTPIWwb9JbM/nAjBCYof75UfheilSeNRrqDs+KLuL1WM3e43ReXzKawdAAAA",
+    "dominantColor": "#f8e8e8",
+    "hash": "2b2adc27e6",
+    "gradeKey": "[0.025,7,1.04,1.01,{\"widths\":[640,1080,1600,2400],\"avif\":{\"quality\":52,\"effort\":4},\"webp\":{\"quality\":76,\"effort\":5}}]"
+  },
+  "christmas-cookie-box-small-2025": {
+    "id": "christmas-cookie-box-small-2025",
+    "folder": "03-sweets-cookies",
+    "src": "/images/03-sweets-cookies/christmas-cookie-box-small-2025",
+    "width": 1600,
+    "height": 1600,
+    "widths": [
+      640,
+      1080,
+      1600
+    ],
+    "alt": "Last year's small Christmas cookie box: oatmeal cream pies, sprinkled white-dipped cookies, red velvet cookies and a sugar-dusted blondie",
+    "position": "50% 50%",
+    "era": "present",
+    "isHero": false,
+    "blurDataURL": "data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAAAwAgCdASoQABAAA4BaJaACdAEPDNY7ku/wWAD+mMf2WvH40/bWYpRczSiycXNmRxf0bTGRu2jimTIG+MLhmFPtpplcUk0oBU0LDvtdILo7nLtm3uawFHCc6ih4QOQ9tYGbccSojigkBNG1U/9vzCQ2NhJTCG4xAAA=",
+    "dominantColor": "#d8d8c8",
+    "hash": "5b56a8ce76",
+    "gradeKey": "[0.025,7,1.04,1.01,{\"widths\":[640,1080,1600,2400],\"avif\":{\"quality\":52,\"effort\":4},\"webp\":{\"quality\":76,\"effort\":5}}]"
+  },
+  "christmas-cookie-box-large-2025": {
+    "id": "christmas-cookie-box-large-2025",
+    "folder": "03-sweets-cookies",
+    "src": "/images/03-sweets-cookies/christmas-cookie-box-large-2025",
+    "width": 1600,
+    "height": 1600,
+    "widths": [
+      640,
+      1080,
+      1600
+    ],
+    "alt": "Last year's large Christmas cookie box packed with oatmeal cream pies, blondies, white-dipped cookies, red velvet cookies, hot cocoa thumbprints and almond croissant twists",
+    "position": "50% 50%",
+    "era": "present",
+    "isHero": false,
+    "blurDataURL": "data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAAAwAgCdASoQABAAA4BaJbACdAYrTvdtJBnSdAD+yPybky5l1b2pBUfJzPnNV8qqku/ayy6gztd/l15dez0W0lldcAZ2crgof+RyZ3sJ+0dIhE1LSZdwHsWpvrYD47w2mTUDdgSOP8qnYBiA7Bwf87q8y30ExOCS2HlaQydcAAA=",
+    "dominantColor": "#e8e8d8",
+    "hash": "4f1435f7b3",
+    "gradeKey": "[0.025,7,1.04,1.01,{\"widths\":[640,1080,1600,2400],\"avif\":{\"quality\":52,\"effort\":4},\"webp\":{\"quality\":76,\"effort\":5}}]"
+  },
+  "christmas-brunch-box-large-2025": {
+    "id": "christmas-brunch-box-large-2025",
+    "folder": "04-sweets-rolls-cakes-pastries",
+    "src": "/images/04-sweets-rolls-cakes-pastries/christmas-brunch-box-large-2025",
+    "width": 1600,
+    "height": 1600,
+    "widths": [
+      640,
+      1080,
+      1600
+    ],
+    "alt": "Last year's large brunch box in a white windowed box tied with red and white twine and a sprig of pine",
+    "position": "50% 50%",
+    "era": "present",
+    "isHero": false,
+    "blurDataURL": "data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAAAwAgCdASoQABAAA4BaJYgCdADpNwL73YgUVAD+d7vNMzQBDhNdFhM8Kg1qhSoHcYz+U4cMv8IS7BgTnkjgbWq2bEwfQt9/EziYkY5i8RFi430mEhclJqXyOtkvsXPczjv5E4AG+F2M2wAA",
+    "dominantColor": "#d8c8c8",
+    "hash": "c340ed0f23",
+    "gradeKey": "[0.025,7,1.04,1.01,{\"widths\":[640,1080,1600,2400],\"avif\":{\"quality\":52,\"effort\":4},\"webp\":{\"quality\":76,\"effort\":5}}]"
+  },
+  "christmas-brunch-box-small-2025": {
+    "id": "christmas-brunch-box-small-2025",
+    "folder": "04-sweets-rolls-cakes-pastries",
+    "src": "/images/04-sweets-rolls-cakes-pastries/christmas-brunch-box-small-2025",
+    "width": 1600,
+    "height": 1600,
+    "widths": [
+      640,
+      1080,
+      1600
+    ],
+    "alt": "Last year's small brunch box in a kraft windowed box tied with red and white twine and a pine cone sprig",
+    "position": "50% 50%",
+    "era": "present",
+    "isHero": false,
+    "blurDataURL": "data:image/webp;base64,UklGRnoAAABXRUJQVlA4IG4AAABwAgCdASoQABAAA4BaJbACdAYtBnRiOBD3RlcAAPoHFK4G7D/lSjwY/RrImrpX6+fnoyUJoSZJUu4nRE81XRcvTOnag6wYfeXjyg0pzL+3BqIAsEwUHK7pWLmCpWEYE351ffUaq4UuRQz3wAAAAA==",
+    "dominantColor": "#987858",
+    "hash": "394c44cd67",
+    "gradeKey": "[0.025,7,1.04,1.01,{\"widths\":[640,1080,1600,2400],\"avif\":{\"quality\":52,\"effort\":4},\"webp\":{\"quality\":76,\"effort\":5}}]"
   }
 }
