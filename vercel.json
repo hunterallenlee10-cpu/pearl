@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "crons": [
+    { "path": "/api/cron/tick", "schedule": "*/15 * * * *" },
+    { "path": "/api/cron/weekly", "schedule": "10 9 * * *" },
+    { "path": "/api/cron/reminders-evening", "schedule": "55 21 * * *" },
+    { "path": "/api/cron/reminders-evening", "schedule": "55 22 * * *" },
+    { "path": "/api/cron/reminders-morning", "schedule": "30 10 * * *" },
+    { "path": "/api/cron/reminders-morning", "schedule": "30 11 * * *" }
+  ]
+}

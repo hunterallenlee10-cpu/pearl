@@ -1,11 +1,15 @@
 #!/usr/bin/env node
-// A tiny stand-in for Stripe's API, for local and end-to-end tests only. No real Stripe account,
-// no real money. It speaks just enough of the API for this site: Checkout Sessions, refunds,
-// payment links. Its "pay" page plays the part of Stripe's hosted checkout and sends a webhook
-// signed exactly the way Stripe signs them.
+// Tiny stand-ins for Stripe, Resend and Twilio, for local and end-to-end tests only. No real
+// accounts, no real money, nothing leaves this machine.
+//   Stripe: Checkout Sessions, refunds, payment links. Its "pay" page plays the part of Stripe's
+//           hosted checkout and sends a webhook signed exactly the way Stripe signs them.
+//   Resend: POST /emails (recorded, not delivered).
+//   Twilio: POST /2010-04-01/Accounts/:sid/Messages.json (recorded, not delivered).
+// GET /_state shows everything recorded.
 //
-// Run:  FAKE_STRIPE_PORT=12111 APP_URL=http://localhost:3000 STRIPE_WEBHOOK_SECRET=whsec_test_local node scripts/fake-stripe.mjs
+// Run:  FAKE_STRIPE_PORT=12111 APP_URL=http://localhost:3000 STRIPE_WEBHOOK_SECRET=whsec_test_local node scripts/fake-services.mjs
 // Then start the site with STRIPE_SECRET_KEY=sk_test_fake STRIPE_API_BASE=http://127.0.0.1:12111
+// (and RESEND_API_KEY=re_test_fake RESEND_BASE_URL=http://127.0.0.1:12111, TWILIO_API_BASE=... likewise).
 
 import http from "node:http";
 import crypto from "node:crypto";
@@ -18,6 +22,8 @@ const BASE = `http://127.0.0.1:${PORT}`;
 const sessions = new Map();
 const refunds = [];
 const links = new Map();
+const emails = [];
+const texts = [];
 const id = (p) => `${p}_test_${crypto.randomBytes(12).toString("hex")}`;
 
 /** Stripe's form encoding: line_items[0][price_data][unit_amount]=600 */
@@ -152,8 +158,35 @@ const server = http.createServer(async (req, res) => {
       unit_amount: Number(form.unit_amount),
       currency: "usd",
     });
+  // ── Resend ──
+  if (req.method === "POST" && url.pathname === "/emails") {
+    const e = JSON.parse(body || "{}");
+    const rec = {
+      id: id("email"),
+      to: e.to,
+      subject: e.subject,
+      text: e.text,
+      headers: e.headers ?? {},
+      attachments: (e.attachments ?? []).map((a) => a.filename),
+    };
+    emails.push(rec);
+    return json(res, 200, { id: rec.id });
+  }
+  // ── Twilio ──
+  if (req.method === "POST" && /^\/2010-04-01\/Accounts\/[^/]+\/Messages\.json$/.test(url.pathname)) {
+    const f = Object.fromEntries(new URLSearchParams(body));
+    const rec = { sid: `SM${crypto.randomBytes(16).toString("hex")}`, to: f.To, from: f.From, body: f.Body };
+    texts.push(rec);
+    return json(res, 201, rec);
+  }
   if (req.method === "GET" && url.pathname === "/_state")
-    return json(res, 200, { sessions: [...sessions.values()], refunds, links: [...links.values()] });
+    return json(res, 200, {
+      sessions: [...sessions.values()],
+      refunds,
+      links: [...links.values()],
+      emails,
+      texts,
+    });
 
   // ── the hosted pages ──
   m = url.pathname.match(/^\/pay\/([\w]+)$/);
@@ -188,12 +221,12 @@ const server = http.createServer(async (req, res) => {
   }
   json(res, 404, {
     error: {
-      message: `fake-stripe: ${req.method} ${url.pathname} not implemented`,
+      message: `fake-services: ${req.method} ${url.pathname} not implemented`,
       type: "invalid_request_error",
     },
   });
 });
 
 server.listen(PORT, "127.0.0.1", () =>
-  console.log(`fake Stripe on ${BASE}, webhooks to ${APP_URL}/api/stripe/webhook`),
+  console.log(`fake Stripe, Resend and Twilio on ${BASE}, webhooks to ${APP_URL}/api/stripe/webhook`),
 );

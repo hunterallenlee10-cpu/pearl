@@ -38,6 +38,32 @@ const pass = () => passes++;
   else pass();
 }
 
+// ── 0b. Emails and texts: no em dashes or double hyphens in anything customers receive ──
+{
+  const files = [
+    "src/lib/email/templates.ts",
+    "src/lib/contact.ts",
+    "src/lib/notifications.ts",
+    "src/app/api/twilio/inbound/route.ts",
+  ];
+  let bad = 0;
+  for (const f of files) {
+    const src = readFileSync(f, "utf8");
+    // string literals only (quotes and template strings)
+    for (const lit of src.match(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g) ?? []) {
+      if (
+        lit.includes("\u2014") ||
+        lit.includes("—") ||
+        / -- |--[a-z ]/i.test(lit.replace(/<!--|-->/g, ""))
+      ) {
+        fail("copy", `${f}: dash in ${lit.slice(0, 80)}`);
+        bad++;
+      }
+    }
+  }
+  if (!bad) pass();
+}
+
 // ── 1. Seed vs the facts ledger ──────────────────────────────────────────────
 {
   const spec = readFileSync("BUILD-SPEC.md", "utf8");

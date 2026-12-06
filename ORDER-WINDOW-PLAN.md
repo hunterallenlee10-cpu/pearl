@@ -6,7 +6,7 @@ Spec: [BUILD-SPEC.md](BUILD-SPEC.md). Branch: `feature/order-window` from `0eaf9
 - [x] 2. Data layer: Supabase migrations, RLS, stock reservation function, seed, `src/lib/drops.ts` with tests
 - [x] 3. Shop page: pickup tickets, product grid, options sheet, notify block, basket; screenshots; independent review 1
 - [x] 4. Checkout: Stripe Checkout (test mode), webhook, orders, confirmation stamp, `.ics`, cancel and refund, `at_pickup`
-- [ ] 5. Emails and texts: Resend templates, reminders, unsubscribe, preferences page; Twilio behind its keys
+- [x] 5. Emails and texts: Resend templates, reminders, unsubscribe, preferences page; Twilio behind its keys
 - [ ] 6. Dashboard: auth, Today, Drops, Orders, Bake list (print), Menu with uploads, People CSV, Quotes, Settings
 - [ ] 7. Wiring: homepage teaser, nav dot, `/order` redirect, fallbacks, cron, robots and sitemap, `/privacy`, QR code
 - [ ] 8. End-to-end tests (Playwright)
@@ -44,4 +44,13 @@ The footer credit is guarded by the audit and kept byte-for-byte as Hunter wrote
 - Card payments go through Stripe Checkout in test mode (tip as its own line, metadata with the checkout group, 31 minute expiry; the stock hold lasts 35). Without `STRIPE_SECRET_KEY`, every drop takes orders to pay at pickup.
 - Webhook `src/app/api/stripe/webhook/route.ts`: signature checked, repeat deliveries skipped (`processed_events`), paid and expired handled. The thanks page also asks Stripe directly in case the webhook is slow.
 - `/pre-order/thanks?ref=…`: stamped ticket per pickup, order number, items, `.ics`, directions, cancel (automatic refund before the cut-off).
-- There is no Stripe account or CLI in this environment, so `scripts/fake-stripe.mjs` stands in for Stripe's API locally (test mode only, signs webhooks the same way). Verified: pay at pickup, card with a $2 tip, refund on cancel, bad signature (400), duplicate event, expired checkout releasing stock.
+- There is no Stripe account or CLI in this environment, so `scripts/fake-services.mjs` stands in for the Stripe API locally (and for Resend and Twilio from phase 5) (test mode only, signs webhooks the same way). Verified: pay at pickup, card with a $2 tip, refund on cancel, bad signature (400), duplicate event, expired checkout releasing stock.
+
+### Phase 5: emails and texts
+
+- Templates in `src/lib/email/templates.ts` (HTML and text, her colours): confirmation with one `.ics` per pickup, new order alert to the notification email in Settings, pickup reminder (evening before, optional morning of), cancellation and refund (customer and baker), announcements with one-click unsubscribe (`List-Unsubscribe` + `List-Unsubscribe-Post`) and a preferences link, quote reply with deposit link.
+- Every email and text goes through `src/lib/messaging.ts` into the `messages` outbox, de-duplicated per order or announcement. Without `RESEND_API_KEY` they are logged as skipped; orders are never lost.
+- Texts only with consent: marketing texts need the signup consent; reminder texts need the checkout box (stored as its own consent with the exact wording). Twilio only when its three keys are set. `/api/twilio/inbound` checks Twilio's signature; STOP turns off all texts including reminders on placed orders, START turns them back on, HELP answers.
+- `/preferences?token=…` and `/api/unsubscribe` (GET link and one-click POST).
+- Jobs in `src/app/api/cron/[job]` with `vercel.json`: tick every 15 minutes, weekly drop creation (next two Wednesdays, as scheduled), reminders at both UTC offsets acting only at 5 PM / 6 AM Eastern. All protected by `CRON_SECRET`.
+- Checked locally against `scripts/fake-services.mjs` (stands in for Resend and Twilio too): emails with attachments, reminder emails and texts once per order, STOP, HELP, bad Twilio signature (403), one-click unsubscribe.

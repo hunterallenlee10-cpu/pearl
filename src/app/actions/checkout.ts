@@ -153,9 +153,10 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
       events.push({
         customer_id: placed.customerId,
         channel: "sms",
-        action: "reminder_opt_in",
+        action: "opt_in",
         wording: SMS_REMINDER_CONSENT_TEXT,
-        source: "checkout",
+        // consent for this order's reminder only, not for marketing texts
+        source: "checkout_reminder",
       });
     if (d.emailOptIn) {
       events.push({
@@ -170,7 +171,10 @@ export async function checkout(input: CheckoutInput): Promise<CheckoutResult> {
         .update({ email_opt_in: true, email_consent_at: now })
         .eq("id", placed.customerId);
     }
-    if (events.length) await db().from("consent_events").insert(events);
+    if (events.length) {
+      const { error: ce } = await db().from("consent_events").insert(events);
+      if (ce) console.error("consent not recorded", ce.message);
+    }
     revalidateTag(SHOP_TAG, "max");
 
     if (d.paymentMethod === "at_pickup") {
