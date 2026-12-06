@@ -10,7 +10,7 @@ Spec: [BUILD-SPEC.md](BUILD-SPEC.md). Branch: `feature/order-window` from `0eaf9
 - [x] 6. Dashboard: auth, Today, Drops, Orders, Bake list (print), Menu with uploads, People CSV, Quotes, Settings
 - [x] 7. Wiring: homepage teaser, nav dot, `/order` redirect, fallbacks, cron, robots and sitemap, `/privacy`, QR code
 - [x] 8. End-to-end tests (Playwright)
-- [ ] 9. Docs: SWITCH-FROM-OVENBELL.md, DEMO-SCRIPT.md, README, HOW-TO-UPDATE-THE-MENU.md, CONTENT-TODO.md
+- [x] 9. Docs: SWITCH-FROM-OVENBELL.md, DEMO-SCRIPT.md, README, HOW-TO-UPDATE-THE-MENU.md, CONTENT-TODO.md
 - [ ] 10. Independent review 2, fact audit, Lighthouse, push, pull request, preview URL
 
 ## Versions (printed at phase 1)
@@ -82,3 +82,9 @@ The footer credit is guarded by the audit and kept byte-for-byte as Hunter wrote
 - `e2e/order-window.spec.ts`, in order: she signs in with the 6-digit code from the email (read from Mailpit); she opens the Christmas Eve drop from the dashboard; a customer uses `/order`, adds sandwich bread with cinnamon swirl (2), Classic Sourdough in a loaf shape and cookies from the Christmas Eve drop, sees "across 2 baskets", pays $64.00 on the test card page and lands on the stamped thanks page (two orders, $34 and $30, both paid; confirmation email with two calendar files); she finds both orders, the bake list reads "Organic sourdough sandwich bread: 2 (cinnamon swirl: 2)" and "Classic Sourdough: 1 (loaf shape: 1)", she marks the Wednesday order picked up and cancels the Christmas Eve one (refunded $30.00, refund recorded in Stripe); two people race for the last bread bowl and the second gets "Sourdough bread bowl just sold out" with no order made, and the shop then shows it sold out; the anon key reads nothing from orders, order items, customers, consent, checkouts, messages or quotes and can't insert a customer; all 16 dashboard pages pass axe (WCAG 2.2 AA tags) with no serious or critical issues at 390px.
 - Fixed from the suite: the drop preview page had no h1; picked-up rows on Today were faded below 4.5:1 contrast (now a tinted row with a tick).
 - Stripe CLI isn't available here, so payments run against `scripts/fake-services.mjs`, which signs its webhooks exactly as Stripe does (test mode, no network).
+
+### Phase 9: docs
+
+- `SWITCH-FROM-OVENBELL.md`: "Before the switch" setup for Hunter (Supabase project and `db:push`, seed, the sign-in email template, redirect URLs and custom SMTP through Resend, Resend domain, Twilio with 10DLC, Vercel plan, preview sharing), then the eight switch steps from the spec, then what to check if something goes wrong.
+- `DEMO-SCRIPT.md`: prep, the five-minute walkthrough on her phone (order with the cinnamon swirl, test card, stamped ticket, emails, dashboard sign-in, bake list, opening a drop with the subscriber prompt, cancel and refund), and the side-by-side with `[CONFIRM: her current monthly fee]`.
+- `README.md` (Order Window overview, local database, commands, every environment variable, where things live, deploying and cron), `HOW-TO-UPDATE-THE-MENU.md` (pre-order menu in the dashboard; the weekend sheet unchanged), `.env.example` (all keys, grouped and explained), `CONTENT-TODO.md` regenerated (30 placeholders). `npm run audit:content` now points at the real audit script.
