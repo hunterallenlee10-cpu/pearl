@@ -246,13 +246,14 @@ function SheetBody({
                 )
               ) : (
                 <>
-                  <span className="font-semibold">Allergens:</span> ask me before you order:{" "}
+                  <span className="font-semibold">Allergens:</span> please ask me before you order (
                   <a
                     className="font-semibold underline"
                     href={`mailto:${business.email}?subject=${encodeURIComponent(`Allergens: ${item.name}`)}`}
                   >
                     email {business.email}
                   </a>
+                  )
                 </>
               )}
             </li>
