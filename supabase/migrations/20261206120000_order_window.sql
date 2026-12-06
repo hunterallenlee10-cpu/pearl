@@ -137,8 +137,10 @@ create table public.drop_items (
 create table public.customers (
   id uuid primary key default gen_random_uuid(),
   name text not null default '',
-  email citext not null unique,
-  phone text,
+  -- one of email or phone is required; a text-only subscriber has no email yet
+  email citext unique,
+  -- E.164, e.g. +14436248782
+  phone text unique,
   email_opt_in boolean not null default false,
   email_consent_at timestamptz,
   sms_opt_in boolean not null default false,
@@ -149,9 +151,9 @@ create table public.customers (
   prefs_token text not null unique default replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''),
   notes text,
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  check (email is not null or phone is not null)
 );
-create index on public.customers (phone);
 create trigger customers_touch before update on public.customers for each row execute function public.touch_updated_at();
 
 -- every opt-in and opt-out, with the exact wording shown at the time
@@ -356,6 +358,7 @@ create or replace function public.place_order(
 language plpgsql security definer set search_path = '' as $$
 declare
   v_customer uuid;
+  v_phone text;
   v_group uuid;
   v_token text;
   v_drop record;
@@ -381,13 +384,26 @@ begin
     raise exception 'bad_quantity' using errcode = 'P0001';
   end if;
 
-  -- customer: one record per email address
-  insert into public.customers (name, email, phone, source)
-  values (p_customer ->> 'name', p_customer ->> 'email', nullif(p_customer ->> 'phone', ''), 'order')
-  on conflict (email) do update
-    set name = coalesce(nullif(excluded.name, ''), public.customers.name),
-        phone = coalesce(excluded.phone, public.customers.phone)
-  returning id into v_customer;
+  -- customer: one record per email address (a text-only subscriber with the same phone is merged in)
+  v_phone := nullif(p_customer ->> 'phone', '');
+  select id into v_customer from public.customers where email = lower(p_customer ->> 'email');
+  if v_customer is null and v_phone is not null then
+    update public.customers set email = lower(p_customer ->> 'email')
+     where phone = v_phone and email is null
+    returning id into v_customer;
+  end if;
+  if v_customer is null then
+    insert into public.customers (name, email, phone, source)
+    values (p_customer ->> 'name', lower(p_customer ->> 'email'),
+            case when exists (select 1 from public.customers where phone = v_phone) then null else v_phone end, 'order')
+    on conflict (email) do update set name = public.customers.name
+    returning id into v_customer;
+  end if;
+  update public.customers
+     set name = coalesce(nullif(p_customer ->> 'name', ''), name),
+         phone = case when v_phone is null or exists (select 1 from public.customers c where c.phone = v_phone and c.id <> v_customer)
+                      then phone else v_phone end
+   where id = v_customer;
 
   if p_payment_method = 'online' then
     v_status := 'pending_payment';

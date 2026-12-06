@@ -6,8 +6,9 @@ import { Logo } from "@/components/brand/Logo";
 import { StatusPill } from "./StatusPill";
 import { MobileMenu } from "./MobileMenu";
 import { navLinks } from "./nav-links";
+import { NavBasketButton } from "@/components/shop/Basket";
 
-export function SiteNav() {
+export function SiteNav({ dropOpen = false }: { dropOpen?: boolean }) {
   const pathname = usePath();
   const [atTop, setAtTop] = useState(true);
   const [hidden, setHidden] = useState(false);
@@ -77,6 +78,15 @@ export function SiteNav() {
                     className="group relative rounded-full px-4 py-2 font-medium no-underline"
                   >
                     {l.label}
+                    {dropOpen && l.href === "/pre-order" && (
+                      <>
+                        <span
+                          aria-hidden
+                          className="bg-wheat animate-pulse-dot absolute top-1.5 right-1.5 size-2 rounded-full motion-reduce:animate-none"
+                        />
+                        <span className="sr-only"> (orders open)</span>
+                      </>
+                    )}
                     <span
                       aria-hidden
                       className={`absolute inset-x-4 bottom-1 h-px origin-left bg-current transition-transform duration-500 ease-(--ease-dough) ${
@@ -91,6 +101,9 @@ export function SiteNav() {
 
           <div className="ml-auto hidden sm:block lg:ml-2">
             <StatusPill tone={solid ? "light" : "glass"} />
+          </div>
+          <div className="hidden lg:block">
+            <NavBasketButton tone={solid ? "solid" : "glass"} />
           </div>
 
           <button
@@ -108,7 +121,7 @@ export function SiteNav() {
           </button>
         </nav>
       </header>
-      <MobileMenu open={open} onClose={() => setOpen(false)} pathname={pathname} />
+      <MobileMenu open={open} onClose={() => setOpen(false)} pathname={pathname} dropOpen={dropOpen} />
     </>
   );
 }

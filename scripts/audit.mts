@@ -3,6 +3,7 @@
 //
 // Static (always):
 //   - the seeded menu matches the facts ledger in BUILD-SPEC.md section 3 (names, prices, wording, allergens)
+//   - the footer still reads "Built and operated by Lee Enterprises Unlimited."
 //   - no live Stripe secret key anywhere in the repo
 //   - row level security is enabled on every table the migrations create
 //   - every phone number and email address in the source matches business.ts
@@ -23,6 +24,19 @@ const failures: string[] = [];
 const fail = (area: string, msg: string) => failures.push(`${area}: ${msg}`);
 let passes = 0;
 const pass = () => passes++;
+
+// ── 0. Footer credit stays exactly as Hunter wrote it ────────────────────────
+{
+  const footer = readFileSync("src/components/nav/SiteFooter.tsx", "utf8");
+  if (
+    !/Built and operated by\{" "\}\s*<a href="https:\/\/leeenterprisesunlimited\.com"[^>]*>\s*Lee Enterprises Unlimited\s*<\/a>/.test(
+      footer,
+    )
+  )
+    fail("footer", 'credit must read "Built and operated by Lee Enterprises Unlimited."');
+  else if (/Concept preview/i.test(footer)) fail("footer", 'footer must not say "Concept preview"');
+  else pass();
+}
 
 // ── 1. Seed vs the facts ledger ──────────────────────────────────────────────
 {
@@ -242,7 +256,11 @@ async function crawl(base: string) {
 
     for (const img of html.match(/<img\b[^>]*>/g) ?? []) {
       if (!/\salt="/.test(img)) fail("images", `${page}: <img> without alt: ${img.slice(0, 120)}`);
-      const sized = (/\swidth="\d+"/.test(img) && /\sheight="\d+"/.test(img)) || /data-nimg="fill"/.test(img);
+      const sized =
+        (/\swidth="\d+"/.test(img) && /\sheight="\d+"/.test(img)) ||
+        /data-nimg="fill"/.test(img) ||
+        // fill images sized by their container (the site's <Img fill>)
+        /style="position:absolute;height:100%;width:100%/.test(img);
       if (!sized) fail("images", `${page}: <img> without dimensions: ${img.slice(0, 120)}`);
     }
 

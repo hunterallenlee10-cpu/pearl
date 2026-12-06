@@ -7,6 +7,8 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { Cursor } from "@/components/motion/Cursor";
 import { Preloader } from "@/components/sections/Preloader";
 import { ViewTransitions } from "@/components/motion/ViewTransitions";
+import { BasketHost } from "@/components/shop/Basket";
+import { getShopData } from "@/lib/drops";
 import { bakeryJsonLd, siteUrl } from "@/lib/seo";
 import "./globals.css";
 
@@ -56,7 +58,9 @@ export const viewport: Viewport = {
 // session or the visitor prefers reduced motion.
 const boot = `(function(){var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.getItem('pearl:proofed')||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('proofed','hero-go')}catch(e){d.classList.add('proofed','hero-go')}})()`;
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // the nav shows a small dot on "Pre-Order" while a drop is open
+  const dropOpen = (await getShopData().catch(() => null))?.drops.length ? true : false;
   return (
     <html
       lang="en"
@@ -78,11 +82,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <Preloader />
-        <SiteNav />
+        <SiteNav dropOpen={dropOpen} />
         <main id="main" tabIndex={-1} className="bg-flour relative z-10 outline-none md:mb-0">
           {children}
         </main>
         <SiteFooter />
+        <BasketHost />
         <div className="grain" aria-hidden />
         <MotionProvider />
         <ViewTransitions />

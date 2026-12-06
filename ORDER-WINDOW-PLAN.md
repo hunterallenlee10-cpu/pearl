@@ -4,7 +4,7 @@ Spec: [BUILD-SPEC.md](BUILD-SPEC.md). Branch: `feature/order-window` from `0eaf9
 
 - [x] 1. Spec and plan: BUILD-SPEC.md, AGENTS.md section, branch, plan file, versions printed
 - [x] 2. Data layer: Supabase migrations, RLS, stock reservation function, seed, `src/lib/drops.ts` with tests
-- [ ] 3. Shop page: pickup tickets, product grid, options sheet, notify block, basket; screenshots; independent review 1
+- [x] 3. Shop page: pickup tickets, product grid, options sheet, notify block, basket; screenshots; independent review 1
 - [ ] 4. Checkout: Stripe Checkout (test mode), webhook, orders, confirmation stamp, `.ics`, cancel and refund, `at_pickup`
 - [ ] 5. Emails and texts: Resend templates, reminders, unsubscribe, preferences page; Twilio behind its keys
 - [ ] 6. Dashboard: auth, Today, Drops, Orders, Bake list (print), Menu with uploads, People CSV, Quotes, Settings
@@ -25,3 +25,14 @@ Next.js 16.4.5 · React 19.3.1 · Tailwind CSS 4.3.5 · TypeScript 6.0.3 · Zod 
   (`supabase start`); Hunter applies the migrations to a hosted project with `npx supabase db push` (see README).
 - No `STRIPE_SECRET_KEY` or Stripe CLI login in the build environment, so drops default to `at_pickup` until keys exist,
   and the webhook is exercised with signed test payloads.
+
+### Phase 3: independent review 1
+
+Score 79/100 (design 32/40, usability 22/30, creativity 17/20, content 8/10). The three weakest things and the fixes, applied once:
+
+1. Phones showed no bread on the first screen. The jump links are now one sideways-scrolling row and the top signup block is compact on phones.
+2. Card buttons were two styles. Every card action is now the filled button ("Add · $10", "Choose options · $11" as in the spec), long descriptions get a "Details" link to the sheet, and cards fill their grid cells so buttons line up.
+3. Totals and allergens were hidden. The basket's sticky button now reads "Continue · $18.00", the sheet shows pickup, allergens and the cancel line on a kraft card above the options with a fade above the sticky bar, and the sheet focuses its heading (no gold ring on Close).
+
+Also fixed from the screenshots: the floating basket button sat above the product sheet (sheet and drawer now render in a portal), and basket lines squeezed item names on phones (now two rows).
+The footer credit is guarded by the audit and kept byte-for-byte as Hunter wrote it.

@@ -11,7 +11,9 @@ export function MobileMenu({
   open,
   onClose,
   pathname,
+  dropOpen = false,
 }: {
+  dropOpen?: boolean;
   open: boolean;
   onClose: () => void;
   pathname: string;
@@ -108,6 +110,15 @@ export function MobileMenu({
                 className="font-display block py-1 text-[clamp(2.75rem,13vw,4.5rem)] leading-[1.05] no-underline aria-[current=page]:italic"
               >
                 {l.label}
+                {dropOpen && l.href === "/pre-order" && (
+                  <>
+                    <span
+                      aria-hidden
+                      className="bg-wheat animate-pulse-dot ml-3 inline-block size-3 rounded-full align-middle motion-reduce:animate-none"
+                    />
+                    <span className="sr-only"> (orders open)</span>
+                  </>
+                )}
               </Link>
             </li>
           ))}

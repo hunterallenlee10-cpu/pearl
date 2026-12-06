@@ -81,12 +81,7 @@ export function SiteFooter() {
         </p>
         <p>
           Made with care in Southern Maryland. Built and operated by{" "}
-          <a
-            href="https://leeenterprisesunlimited.com"
-            target="_blank"
-            rel="noopener"
-            className="underline underline-offset-4"
-          >
+          <a href="https://leeenterprisesunlimited.com" target="_blank" rel="noopener" className="underline underline-offset-4">
             Lee Enterprises Unlimited
           </a>
           .
