@@ -11,7 +11,7 @@ Spec: [BUILD-SPEC.md](BUILD-SPEC.md). Branch: `feature/order-window` from `0eaf9
 - [x] 7. Wiring: homepage teaser, nav dot, `/order` redirect, fallbacks, cron, robots and sitemap, `/privacy`, QR code
 - [x] 8. End-to-end tests (Playwright)
 - [x] 9. Docs: SWITCH-FROM-OVENBELL.md, DEMO-SCRIPT.md, README, HOW-TO-UPDATE-THE-MENU.md, CONTENT-TODO.md
-- [ ] 10. Independent review 2, fact audit, Lighthouse, push, pull request, preview URL
+- [x] 10. Independent review 2, fact audit, Lighthouse, push, pull request, preview URL
 
 ## Versions (printed at phase 1)
 
@@ -88,3 +88,33 @@ The footer credit is guarded by the audit and kept byte-for-byte as Hunter wrote
 - `SWITCH-FROM-OVENBELL.md`: "Before the switch" setup for Hunter (Supabase project and `db:push`, seed, the sign-in email template, redirect URLs and custom SMTP through Resend, Resend domain, Twilio with 10DLC, Vercel plan, preview sharing), then the eight switch steps from the spec, then what to check if something goes wrong.
 - `DEMO-SCRIPT.md`: prep, the five-minute walkthrough on her phone (order with the cinnamon swirl, test card, stamped ticket, emails, dashboard sign-in, bake list, opening a drop with the subscriber prompt, cancel and refund), and the side-by-side with `[CONFIRM: her current monthly fee]`.
 - `README.md` (Order Window overview, local database, commands, every environment variable, where things live, deploying and cron), `HOW-TO-UPDATE-THE-MENU.md` (pre-order menu in the dashboard; the weekend sheet unchanged), `.env.example` (all keys, grouped and explained), `CONTENT-TODO.md` regenerated (30 placeholders). `npm run audit:content` now points at the real audit script.
+
+### Phase 10: review 2, fact audit, Lighthouse
+
+Review 2 (independent, 18 screenshots at 375 and 1440: shop, sheet, basket, both checkout steps, confirmation, dashboard
+Today and Bake list): 76/100 (design 31/40, usability 22/30, creativity 16/20, content 7/10). Fixed once:
+
+1. Dashboard hard to scan on the day. Today's bake card and pickup list put the quantity first, with options on their
+   own muted line; several unannounced drops share one banner instead of stacking; "1 order" reads right; the cards no
+   longer stretch to match the pickup list. The Bake list rows are bigger (quantity in large type, name in bold).
+2. Phone shop too long before the bread, and the jump links hid that they scroll. Photos are 4:3 on phones (4:5 from
+   tablet up), and the jump-link row fades at its right edge on phones.
+3. Small things: the "Confirmed" stamp clipped on the ticket stub (now sits in the stub's flow), and the checkout
+   summary had no total (now shows tip and total, and "One payment for 2 pickups" when there are two).
+
+Not changed: her own wording ("Pre cut"), the ticket's "Order by ·" labels from the spec, and the site's footer and
+open/closed pill (existing site, not ours to redesign). The reviewer's "missing footer" on desktop was the site's
+curtain footer, which full-page screenshots don't capture.
+
+Fact audit (every visible string on the shop, sheet, basket, checkout, thanks and dashboard compared with BUILD-SPEC.md
+section 3): no price, time, item or allergen differs from the spec, and no `[CONFIRM]` item is shown as fact. Fixed: a
+doubled colon in the allergen line. Pre-existing site copy (cake builder, past specials) left as it was.
+
+Lighthouse 13.7.0, mobile, `/pre-order`, production build:
+
+| Mode                                   | Performance | Accessibility | Best Practices | SEO | LCP   | CLS | TBT    |
+| -------------------------------------- | ----------- | ------------- | -------------- | --- | ----- | --- | ------ |
+| Pre-launch (no `NEXT_PUBLIC_SITE_URL`) | 100         | 100           | 100            | 69  | 1.1 s | 0   | 40 ms  |
+| Launched (`NEXT_PUBLIC_SITE_URL` set)  | 98          | 100           | 100            | 100 | 1.1 s | 0   | 160 ms |
+
+The pre-launch SEO score is the `noindex` on purpose: search engines are kept out until her domain is set.
