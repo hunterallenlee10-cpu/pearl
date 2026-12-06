@@ -5,7 +5,7 @@ import { nextWeeklyPickup, followingWeek, weeklyDropTimes, weeklySlug } from "./
 
 // The scheduled jobs (see vercel.json). Each is safe to run as often as it likes.
 
-/** Every 15 minutes: open and close drops by their times, give back stock from abandoned checkouts. */
+/** Daily housekeeping: store the status drops already have by their times, give back stock from abandoned checkouts. */
 export async function tick() {
   const [{ data: statuses, error: e1 }, { data: released, error: e2 }] = await Promise.all([
     db().rpc("advance_drop_statuses"),

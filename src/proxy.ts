@@ -9,7 +9,11 @@ export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   let response = NextResponse.next({ request });
-  if (!url || !anonKey) return response;
+  // the dashboard never goes in search results, signed in or not
+  if (!url || !anonKey) {
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
 
   const supabase = createServerClient(url, anonKey, {
     cookies: {

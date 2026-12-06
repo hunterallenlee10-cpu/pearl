@@ -5,7 +5,9 @@ import { sendPickupReminders } from "@/lib/notifications";
 import { SHOP_TAG } from "@/lib/drops";
 
 // Vercel Cron calls these with "Authorization: Bearer $CRON_SECRET" (see vercel.json).
-//   tick               every 15 min: open/close drops, release abandoned checkouts
+//   tick               daily: tidy stored drop statuses and release abandoned checkouts. Both are
+//                      already worked out from the clock when anyone reads them, so this is
+//                      housekeeping; every job runs once a day so the Vercel Hobby plan accepts it
 //   weekly             daily: make sure next week's Wednesday drop exists (as scheduled)
 //   reminders-evening  5:55 PM Eastern: "pickup tomorrow"
 //   reminders-morning  6:30 AM Eastern: "pickup today" (only if she turned it on)

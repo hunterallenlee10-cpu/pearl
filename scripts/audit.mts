@@ -326,6 +326,37 @@ async function crawl(base: string) {
     pass();
   }
   console.log(`Crawled ${seen.size} pages, checked ${linkStatus.size} internal links.`);
+
+  // wiring: the short link, the dashboard kept out of search, robots
+  const order = await fetch(base + "/order", { redirect: "manual" });
+  if (order.status !== 308 || !order.headers.get("location")?.endsWith("/pre-order"))
+    fail("wiring", `/order should permanently redirect to /pre-order (got ${order.status})`);
+  else pass();
+  const login = await fetch(base + "/admin/login");
+  const loginHtml = await login.text();
+  if (
+    !/noindex/.test(login.headers.get("x-robots-tag") ?? "") ||
+    !/<meta name="robots" content="noindex/.test(loginHtml)
+  )
+    fail("wiring", "/admin/login must send noindex (header and meta)");
+  else pass();
+  const dash = await fetch(base + "/admin", { redirect: "manual" });
+  if (dash.status < 300 || dash.status >= 400 || !dash.headers.get("location")?.includes("/admin/login"))
+    fail("wiring", `/admin without signing in should go to /admin/login (got ${dash.status})`);
+  else pass();
+  const robots = await (await fetch(base + "/robots.txt")).text();
+  const launchedSite = Boolean(process.env.NEXT_PUBLIC_SITE_URL);
+  const robotsOk = launchedSite
+    ? ["/admin", "/preferences", "/pre-order/checkout", "/pre-order/thanks"].every((p) =>
+        robots.includes(`Disallow: ${p}`),
+      )
+    : /Disallow: \/\s*$/m.test(robots);
+  if (!robotsOk) fail("wiring", `robots.txt is missing a rule:\n${robots}`);
+  else pass();
+  const sitemap = await (await fetch(base + "/sitemap.xml")).text();
+  for (const p of ["/admin", "/preferences", "/pre-order/checkout", "/pre-order/thanks"])
+    if (sitemap.includes(`${p}<`)) fail("wiring", `sitemap.xml lists ${p}`);
+  pass();
 }
 
 if (!quick) {

@@ -8,7 +8,7 @@ Spec: [BUILD-SPEC.md](BUILD-SPEC.md). Branch: `feature/order-window` from `0eaf9
 - [x] 4. Checkout: Stripe Checkout (test mode), webhook, orders, confirmation stamp, `.ics`, cancel and refund, `at_pickup`
 - [x] 5. Emails and texts: Resend templates, reminders, unsubscribe, preferences page; Twilio behind its keys
 - [x] 6. Dashboard: auth, Today, Drops, Orders, Bake list (print), Menu with uploads, People CSV, Quotes, Settings
-- [ ] 7. Wiring: homepage teaser, nav dot, `/order` redirect, fallbacks, cron, robots and sitemap, `/privacy`, QR code
+- [x] 7. Wiring: homepage teaser, nav dot, `/order` redirect, fallbacks, cron, robots and sitemap, `/privacy`, QR code
 - [ ] 8. End-to-end tests (Playwright)
 - [ ] 9. Docs: SWITCH-FROM-OVENBELL.md, DEMO-SCRIPT.md, README, HOW-TO-UPDATE-THE-MENU.md, CONTENT-TODO.md
 - [ ] 10. Independent review 2, fact audit, Lighthouse, push, pull request, preview URL
@@ -52,7 +52,7 @@ The footer credit is guarded by the audit and kept byte-for-byte as Hunter wrote
 - Every email and text goes through `src/lib/messaging.ts` into the `messages` outbox, de-duplicated per order or announcement. Without `RESEND_API_KEY` they are logged as skipped; orders are never lost.
 - Texts only with consent: marketing texts need the signup consent; reminder texts need the checkout box (stored as its own consent with the exact wording). Twilio only when its three keys are set. `/api/twilio/inbound` checks Twilio's signature; STOP turns off all texts including reminders on placed orders, START turns them back on, HELP answers.
 - `/preferences?token=…` and `/api/unsubscribe` (GET link and one-click POST).
-- Jobs in `src/app/api/cron/[job]` with `vercel.json`: tick every 15 minutes, weekly drop creation (next two Wednesdays, as scheduled), reminders at both UTC offsets acting only at 5 PM / 6 AM Eastern. All protected by `CRON_SECRET`.
+- Jobs in `src/app/api/cron/[job]` with `vercel.json`: tick (daily since phase 7, see below), weekly drop creation (next two Wednesdays, as scheduled), reminders at both UTC offsets acting only at 5 PM / 6 AM Eastern. All protected by `CRON_SECRET`.
 - Checked locally against `scripts/fake-services.mjs` (stands in for Resend and Twilio too): emails with attachments, reminder emails and texts once per order, STOP, HELP, bad Twilio signature (403), one-click unsubscribe.
 
 ### Phase 6: dashboard
@@ -67,3 +67,11 @@ The footer credit is guarded by the audit and kept byte-for-byte as Hunter wrote
 - People: list, filters, detail with consent history, stop emails or texts on request, notes, CSV import with column mapping (email consent only when the file says so; text consent is never imported), CSV export (formula-safe).
 - Quotes: reply with price and optional deposit; with Stripe a payment link goes in the email (checked against the fake Stripe), without it the email says to pay at the stand. Settings: pickup place, reminders, notification email, tip buttons (the basket and checkout use them), status cards for Stripe, texts and email.
 - `/privacy` (plain words) added early because `/preferences` links to it.
+
+### Phase 7: wiring
+
+- Homepage `PreorderTeaser` reads the open drops (cached, refreshed on every dashboard change): the soonest drop as its pickup ticket, any others as "Also open" rows with their countdowns, then "Never miss the next drop.". With nothing open it shows the Cinnamon Roll Cake and the signup. Without the database the old `preorders.ts` campaign still shows while it runs. The nav dot already followed the open drops.
+- `/order` is a permanent redirect to `/pre-order` (`next.config.ts`). `public/order-qr.svg` (`npm run qr`) points at the current Vercel address; run it again with the real domain before anything is printed.
+- `robots.txt` (once `NEXT_PUBLIC_SITE_URL` is set) keeps out `/admin`, `/preferences`, checkout, thanks and `/api/`; the sitemap adds `/privacy` and leaves those out. Every `/admin` response carries `X-Robots-Tag: noindex`. The audit now checks the redirect, the dashboard's noindex and sign-in redirect, robots and the sitemap.
+- The `/pre-order` share image names what is open. Uploaded photos are allowed from Supabase Storage in `next/image`; server actions accept 4 MB (photos are shrunk in the browser first).
+- Cron: every job now runs once a day, because the Vercel Hobby plan rejects anything more often and the preview would fail to deploy. Nothing depends on the old 15-minute tick: `place_order` and the shop check drop times themselves, and stock held by an unpaid checkout counts only until it expires. On Pro, `/api/cron/tick` can go back to `*/15 * * * *`.
