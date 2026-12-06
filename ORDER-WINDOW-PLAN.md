@@ -3,7 +3,7 @@
 Spec: [BUILD-SPEC.md](BUILD-SPEC.md). Branch: `feature/order-window` from `0eaf9e7`. Tick as each phase lands (commit + `npm run check`).
 
 - [x] 1. Spec and plan: BUILD-SPEC.md, AGENTS.md section, branch, plan file, versions printed
-- [ ] 2. Data layer: Supabase migrations, RLS, stock reservation function, seed, `src/lib/drops.ts` with tests
+- [x] 2. Data layer: Supabase migrations, RLS, stock reservation function, seed, `src/lib/drops.ts` with tests
 - [ ] 3. Shop page: pickup tickets, product grid, options sheet, notify block, basket; screenshots; independent review 1
 - [ ] 4. Checkout: Stripe Checkout (test mode), webhook, orders, confirmation stamp, `.ics`, cancel and refund, `at_pickup`
 - [ ] 5. Emails and texts: Resend templates, reminders, unsubscribe, preferences page; Twilio behind its keys

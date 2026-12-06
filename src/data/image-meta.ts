@@ -309,4 +309,29 @@ export const imageMeta: Record<string, ImageMeta> = {
   "trailer-shelves-packed-closeup": {
     alt: "The trailer's shelves packed with labelled clamshells and kraft bags of baked goods",
   },
+
+  // ── Pre-order shop: photos from her own product listings (graded like the rest) ──
+  "sourdough-bread-bowl": {
+    alt: "A round sourdough loaf hollowed out into a bread bowl, its cut-off lid resting in front on brown gingham paper",
+    position: "45% 50%",
+  },
+  "italian-herbs-cheeses-sourdough": {
+    alt: "A hand holding up a golden sourdough loaf flecked with herbs and baked cheese, with a single long score",
+  },
+  "gingerbread-cake": {
+    alt: "A slice of three-layer gingerbread cake with thick white frosting between the layers",
+    position: "50% 55%",
+  },
+  "christmas-cookie-box-small-2025": {
+    alt: "Last year's small Christmas cookie box: oatmeal cream pies, sprinkled white-dipped cookies, red velvet cookies and a sugar-dusted blondie",
+  },
+  "christmas-cookie-box-large-2025": {
+    alt: "Last year's large Christmas cookie box packed with oatmeal cream pies, blondies, white-dipped cookies, red velvet cookies, hot cocoa thumbprints and almond croissant twists",
+  },
+  "christmas-brunch-box-large-2025": {
+    alt: "Last year's large brunch box in a white windowed box tied with red and white twine and a sprig of pine",
+  },
+  "christmas-brunch-box-small-2025": {
+    alt: "Last year's small brunch box in a kraft windowed box tied with red and white twine and a pine cone sprig",
+  },
 };

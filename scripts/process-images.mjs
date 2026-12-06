@@ -4,6 +4,8 @@
 //   npm run photos:process              process every photo listed in src/data/image-meta.ts
 //   npm run photos:process -- --preview write a before/after grading sheet for 4 photos and stop
 //   npm run photos:process -- --force   re-encode even if outputs already exist
+//   npm run photos:process -- --only=a,b process just these ids and keep every other entry in
+//                                       images.json as it is (handy when only some originals are on disk)
 //
 // For each photo: auto-orient, strip all metadata (EXIF/GPS), apply the grade from
 // grade.config.mjs, and write AVIF + WebP at each width into public/images/<folder>/.
@@ -91,7 +93,14 @@ async function processAll() {
   const prev = existsSync(DATA) ? JSON.parse(readFileSync(DATA, "utf8")) : {};
   const result = {};
   const seen = new Map();
-  const ids = Object.keys(imageMeta);
+  const only = process.argv
+    .find((a) => a.startsWith("--only="))
+    ?.slice(7)
+    .split(",")
+    .filter(Boolean);
+  const ids = only ?? Object.keys(imageMeta);
+  if (only)
+    for (const [id, v] of Object.entries(prev)) if (!only.includes(id) && imageMeta[id]) result[id] = v;
   const missing = ids.filter((id) => !index.has(id));
   if (missing.length) {
     console.error(`Missing originals for: ${missing.join(", ")}`);
@@ -160,6 +169,14 @@ async function processAll() {
     };
     n++;
     process.stdout.write(`\r${n}/${ids.length} ${unchanged ? "kept" : "made"} ${id}`.padEnd(90));
+  }
+  if (only) {
+    // keep the original key order, new ids at the end
+    const ordered = {};
+    for (const id of Object.keys(imageMeta)) if (result[id]) ordered[id] = result[id];
+    writeFileSync(DATA, JSON.stringify(ordered, null, 2) + "\n");
+    console.log(`\nupdated ${DATA} (${n} processed, ${Object.keys(ordered).length} total)`);
+    return;
   }
   writeFileSync(DATA, JSON.stringify(result, null, 2) + "\n");
   console.log(`\nwrote ${DATA} (${n} images)`);

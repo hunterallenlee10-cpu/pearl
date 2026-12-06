@@ -15,7 +15,16 @@
     "photos:fetch": "node scripts/fetch-photos.mjs",
     "photos:process": "node scripts/process-images.mjs",
     "logo": "node scripts/vectorize-logo.mjs",
-    "todo": "node scripts/content-todo.mjs"
+    "todo": "node scripts/content-todo.mjs",
+    "check": "node scripts/check.mjs",
+    "audit:content": "node --experimental-strip-types --no-warnings scripts/audit-content.mts",
+    "seed:ovenbell": "node --env-file-if-exists=.env.local --experimental-strip-types --no-warnings scripts/seed-ovenbell.mts",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:push": "supabase db push",
+    "e2e": "playwright test --trace off",
+    "qr": "node scripts/make-qr.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -28,6 +37,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "resend": "^6.37.0",
+    "server-only": "^0.0.1",
     "stripe": "^23.2.0",
     "suncalc": "^1.9.0",
     "zod": "^4.6.7"
