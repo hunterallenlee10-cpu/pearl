@@ -24,9 +24,17 @@ function Row({ o }: { o: PickupRow }) {
   const err =
     (pickState && !pickState.ok && pickState.message) || (payState && !payState.ok && payState.message);
   return (
-    <li className={`flex flex-wrap items-center gap-3 py-3.5 ${picked ? "opacity-60" : ""}`}>
+    // picked-up rows step back with a tint and a tick, not faded text (keeps contrast readable outdoors)
+    <li
+      className={`flex flex-wrap items-center gap-3 py-3.5 ${picked ? "bg-parchment -mx-3 rounded-lg px-3" : ""}`}
+    >
       <div className="min-w-0 flex-1 basis-56">
         <p className="text-lg font-semibold">
+          {picked ? (
+            <span aria-hidden className="text-wheat-ink mr-1.5">
+              ✓
+            </span>
+          ) : null}
           {o.name || "No name"}{" "}
           <Link
             href={`/admin/orders/${o.id}`}

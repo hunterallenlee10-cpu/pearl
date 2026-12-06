@@ -18,6 +18,7 @@ export default async function PreviewPage({ params }: { params: Promise<{ id: st
   if (!d) notFound();
   return (
     <>
+      <h1 className="font-display text-crust mb-3 text-4xl">Preview</h1>
       <p className="bg-kraft mb-6 rounded-xl p-3">
         Preview only.{" "}
         {d.status === "open"
