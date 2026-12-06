@@ -353,7 +353,9 @@ create or replace function public.place_order(
   p_tip_cents integer default 0,
   p_notes text default null,
   p_sms_reminder boolean default false,
-  p_hold_minutes integer default 35
+  p_hold_minutes integer default 35,
+  -- false while no card payments are connected: online drops then take orders to pay at pickup
+  p_card_available boolean default true
 ) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare
@@ -431,7 +433,7 @@ begin
     if p_payment_method = 'online' and v_drop.payment_mode = 'at_pickup' then
       raise exception 'payment_mode:%', v_drop.slug using errcode = 'P0001';
     end if;
-    if p_payment_method = 'at_pickup' and v_drop.payment_mode = 'online' then
+    if p_payment_method = 'at_pickup' and v_drop.payment_mode = 'online' and coalesce(p_card_available, true) then
       raise exception 'payment_mode:%', v_drop.slug using errcode = 'P0001';
     end if;
 
@@ -570,13 +572,13 @@ begin
   return jsonb_build_object('opened', opened, 'closed', closed);
 end $$;
 
-revoke all on function public.place_order(jsonb, jsonb, text, integer, text, boolean, integer) from public, anon, authenticated;
+revoke all on function public.place_order(jsonb, jsonb, text, integer, text, boolean, integer, boolean) from public, anon, authenticated;
 revoke all on function public.confirm_checkout(uuid, text) from public, anon, authenticated;
 revoke all on function public.release_checkout(uuid) from public, anon, authenticated;
 revoke all on function public.release_expired_reservations() from public, anon, authenticated;
 revoke all on function public.advance_drop_statuses() from public, anon, authenticated;
 revoke all on function public.order_holds_stock(public.orders) from public, anon, authenticated;
-grant execute on function public.place_order(jsonb, jsonb, text, integer, text, boolean, integer) to service_role;
+grant execute on function public.place_order(jsonb, jsonb, text, integer, text, boolean, integer, boolean) to service_role;
 grant execute on function public.confirm_checkout(uuid, text) to service_role;
 grant execute on function public.release_checkout(uuid) to service_role;
 grant execute on function public.release_expired_reservations() to service_role;

@@ -11,7 +11,7 @@ export function PreorderForm({ campaign }: { campaign: Campaign }) {
   const chosen = all.filter((i) => (qty[i.name] ?? 0) > 0);
   const total = chosen.reduce((s, i) => s + i.price * qty[i.name], 0);
   const itemsText = chosen
-    .map((i) => `${qty[i.name]} × ${i.name}${i.detail ? ` (${i.detail})` : ""} — $${i.price} each`)
+    .map((i) => `${qty[i.name]} × ${i.name}${i.detail ? ` (${i.detail})` : ""} · $${i.price} each`)
     .join("\n");
 
   return (
