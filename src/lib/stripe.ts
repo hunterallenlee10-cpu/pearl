@@ -89,3 +89,25 @@ export async function refundPayment(paymentIntent: string, amountCents: number, 
     { idempotencyKey: `refund-${orderId}-${amountCents}` },
   );
 }
+
+/** A one-off Stripe payment link for a quote's deposit (cake builder and custom requests). */
+export async function createDepositLink(args: { quoteId: string; amountCents: number; label: string }) {
+  const price = await stripe().prices.create(
+    { currency: "usd", unit_amount: args.amountCents, product_data: { name: args.label } },
+    { idempotencyKey: `deposit-price-${args.quoteId}-${args.amountCents}` },
+  );
+  return stripe().paymentLinks.create(
+    {
+      line_items: [{ price: price.id, quantity: 1 }],
+      metadata: { quote_id: args.quoteId },
+      payment_intent_data: { metadata: { quote_id: args.quoteId } },
+      after_completion: {
+        type: "hosted_confirmation",
+        hosted_confirmation: {
+          custom_message: "Thank you! Your date is held. I'll be in touch about the details.",
+        },
+      },
+    },
+    { idempotencyKey: `deposit-link-${args.quoteId}-${args.amountCents}` },
+  );
+}

@@ -100,8 +100,16 @@ export function CheckoutProgress({ step }: { step: 1 | 2 | 3 }) {
 }
 
 /** Tip picker: No tip, $1, $2, $5, Other. */
-export function TipPicker({ value, onChange }: { value: number | null; onChange: (c: number) => void }) {
-  const isPreset = value === 0 || TIP_PRESETS_CENTS.includes(value as (typeof TIP_PRESETS_CENTS)[number]);
+export function TipPicker({
+  value,
+  onChange,
+  presets = TIP_PRESETS_CENTS,
+}: {
+  value: number | null;
+  onChange: (c: number) => void;
+  presets?: readonly number[];
+}) {
+  const isPreset = value === 0 || (value !== null && presets.includes(value));
   const [other, setOther] = useState(!isPreset && value !== null);
   const opt =
     "has-[:checked]:bg-crust has-[:checked]:text-flour has-[:focus-visible]:outline-wheat ring-crust/25 inline-flex min-h-11 min-w-14 cursor-pointer items-center justify-center rounded-full px-4 font-semibold ring-1 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2";
@@ -119,7 +127,7 @@ export function TipPicker({ value, onChange }: { value: number | null; onChange:
           />
           No tip
         </label>
-        {TIP_PRESETS_CENTS.map((c) => (
+        {presets.map((c) => (
           <label key={c} className={opt}>
             <input
               type="radio"
@@ -246,7 +254,7 @@ export function BasketGroups({
 }
 
 /** The basket drawer: side panel on desktop, sheet on phones. */
-export function BasketDrawer() {
+export function BasketDrawer({ tipPresets }: { tipPresets?: readonly number[] }) {
   const open = useBasketDrawer();
   const s = useBasket();
   const ref = useRef<HTMLDivElement>(null);
@@ -342,7 +350,7 @@ export function BasketDrawer() {
               )}
               {sum.tipsAllowed && (
                 <div className="mt-6">
-                  <TipPicker value={s.tipCents} onChange={(c) => basket.setTip(c)} />
+                  <TipPicker value={s.tipCents} onChange={(c) => basket.setTip(c)} presets={tipPresets} />
                 </div>
               )}
               <dl className="border-crust/15 mt-6 space-y-1.5 border-t pt-4">
@@ -396,7 +404,7 @@ export function BasketDrawer() {
  * button reserves space at the bottom of the page (scroll padding) so it never hides a focused
  * field or the footer.
  */
-export function BasketHost() {
+export function BasketHost({ tipPresets }: { tipPresets?: readonly number[] }) {
   const s = useBasket();
   const n = itemCount(s);
   const pathname = usePathname();
@@ -429,7 +437,7 @@ export function BasketHost() {
           </span>
         </button>
       )}
-      <BasketDrawer />
+      <BasketDrawer tipPresets={tipPresets} />
     </>
   );
 }

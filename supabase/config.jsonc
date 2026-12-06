@@ -286,13 +286,18 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Dashboard sign-in email: a 6-digit code plus a one-tap link (same template in the hosted
+      // project: Authentication > Email Templates > Magic Link, see SWITCH-FROM-OVENBELL.md).
+      "template": {
+        "magic_link": {
+          "subject": "Your Pearl Bakery sign-in code",
+          "content_path": "./supabase/templates/magic_link.html",
+        },
+        "confirmation": {
+          "subject": "Your Pearl Bakery sign-in code",
+          "content_path": "./supabase/templates/magic_link.html",
+        },
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

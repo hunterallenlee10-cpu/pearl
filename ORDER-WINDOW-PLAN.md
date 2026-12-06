@@ -7,7 +7,7 @@ Spec: [BUILD-SPEC.md](BUILD-SPEC.md). Branch: `feature/order-window` from `0eaf9
 - [x] 3. Shop page: pickup tickets, product grid, options sheet, notify block, basket; screenshots; independent review 1
 - [x] 4. Checkout: Stripe Checkout (test mode), webhook, orders, confirmation stamp, `.ics`, cancel and refund, `at_pickup`
 - [x] 5. Emails and texts: Resend templates, reminders, unsubscribe, preferences page; Twilio behind its keys
-- [ ] 6. Dashboard: auth, Today, Drops, Orders, Bake list (print), Menu with uploads, People CSV, Quotes, Settings
+- [x] 6. Dashboard: auth, Today, Drops, Orders, Bake list (print), Menu with uploads, People CSV, Quotes, Settings
 - [ ] 7. Wiring: homepage teaser, nav dot, `/order` redirect, fallbacks, cron, robots and sitemap, `/privacy`, QR code
 - [ ] 8. End-to-end tests (Playwright)
 - [ ] 9. Docs: SWITCH-FROM-OVENBELL.md, DEMO-SCRIPT.md, README, HOW-TO-UPDATE-THE-MENU.md, CONTENT-TODO.md
@@ -54,3 +54,16 @@ The footer credit is guarded by the audit and kept byte-for-byte as Hunter wrote
 - `/preferences?token=…` and `/api/unsubscribe` (GET link and one-click POST).
 - Jobs in `src/app/api/cron/[job]` with `vercel.json`: tick every 15 minutes, weekly drop creation (next two Wednesdays, as scheduled), reminders at both UTC offsets acting only at 5 PM / 6 AM Eastern. All protected by `CRON_SECRET`.
 - Checked locally against `scripts/fake-services.mjs` (stands in for Resend and Twilio too): emails with attachments, reminder emails and texts once per order, STOP, HELP, bad Twilio signature (403), one-click unsubscribe.
+
+### Phase 6: dashboard
+
+- `/admin/login`: email a 6-digit code (or tap the link in the same email) through Supabase Auth; only `ADMIN_EMAILS` get an email, everyone sees the same answer. `src/proxy.ts` refreshes the session on `/admin`; `requireAdmin()` runs on every page, `assertAdmin()` in every action and export route, and only then does the server use the service role. The sign-in email template is `supabase/templates/magic_link.html` (paste it into the hosted project too).
+- The public nav and footer step aside on `/admin` through CSS (`body:has([data-admin-shell])`); the site's own files are unchanged.
+- Phone-first: bottom tabs (Today, Drops, Orders, Menu, People), Bake list, Quotes and Settings in the header. Every page passes axe with no serious or critical issues (checked at 390px).
+- Today: next pickup, counts, pickup list with search ("Picked up", "Undo", "Paid"), bake list, "Message everyone picking up" (running late, editable), nudge when an open drop hasn't been announced.
+- Drops: list, two-month calendar, new, from template, duplicate (a week later, as draft), edit with items (price override and limit), open, close, schedule, draft, archive, preview as customer. Opening shows "Tell your {count} subscribers?" with an editable message; what was sent stays listed on the drop. A form left open can't undo an "Open now".
+- Orders: filters, search, detail with emails and texts sent, mark picked up / paid at pickup, cancel (card refunds in full through Stripe), CSV export. Bake list: totals per product and option, packing view by customer, one-page print.
+- Menu: edit everything, options, allergen chips (shown only once confirmed), example-photo tag, uploads shrunk in the browser then cropped to 4:5 WebP by sharp with EXIF removed (checked: 1200×1500, no EXIF).
+- People: list, filters, detail with consent history, stop emails or texts on request, notes, CSV import with column mapping (email consent only when the file says so; text consent is never imported), CSV export (formula-safe).
+- Quotes: reply with price and optional deposit; with Stripe a payment link goes in the email (checked against the fake Stripe), without it the email says to pay at the stand. Settings: pickup place, reminders, notification email, tip buttons (the basket and checkout use them), status cards for Stripe, texts and email.
+- `/privacy` (plain words) added early because `/preferences` links to it.

@@ -5,6 +5,7 @@ import { stripeConfig } from "@/lib/config";
 import { effectivePaymentMode, effectiveStatus, nextWeeklyPickup, weeklyDropTimes } from "@/lib/drop-logic";
 import { pickupPlace, shopDrops, shopProducts, wednesdayTemplate } from "@/content/shop-menu";
 import { business } from "@/content/business";
+import { getSettings } from "@/lib/settings";
 import data from "@/data/images.json";
 import type { ShopData, ShopDrop, ShopItem, ShopOption, ShopPhoto } from "@/lib/shop-types";
 
@@ -198,8 +199,16 @@ async function readShop(): Promise<ShopData> {
   const now = new Date();
   if (!dbReady()) return fallbackShop(now);
   try {
-    const drops = await loadDrops({ openAt: now }, now);
-    return { source: "database", drops: drops.filter((d) => d.status === "open"), at: now.toISOString() };
+    const [drops, settings] = await Promise.all([
+      loadDrops({ openAt: now }, now),
+      getSettings().catch(() => null),
+    ]);
+    return {
+      source: "database",
+      drops: drops.filter((d) => d.status === "open"),
+      at: now.toISOString(),
+      tipPresetsCents: settings?.tips.presetsCents,
+    };
   } catch (e) {
     console.error("shop: database unavailable, using the menu file", (e as Error).message);
     return fallbackShop(now);

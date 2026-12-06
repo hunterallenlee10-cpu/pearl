@@ -6,3 +6,4 @@ src/data/images.json
 package-lock.json
 BUILD-SPEC.md
 src/components/nav/SiteFooter.tsx
+scripts/.tmp-*

@@ -60,7 +60,8 @@ const boot = `(function(){var d=document.documentElement;d.classList.add('js');t
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // the nav shows a small dot on "Pre-Order" while a drop is open
-  const dropOpen = (await getShopData().catch(() => null))?.drops.length ? true : false;
+  const shop = await getShopData().catch(() => null);
+  const dropOpen = shop?.drops.length ? true : false;
   return (
     <html
       lang="en"
@@ -87,7 +88,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
         </main>
         <SiteFooter />
-        <BasketHost />
+        <BasketHost tipPresets={shop?.tipPresetsCents} />
         <div className="grain" aria-hidden />
         <MotionProvider />
         <ViewTransitions />

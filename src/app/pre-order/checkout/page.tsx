@@ -20,7 +20,11 @@ export default async function CheckoutPage() {
         </h1>
         <div className="mt-8">
           <Suspense fallback={<p className="text-crust-soft">Loading your basket…</p>}>
-            <CheckoutFlow source={shop.source} cardReady={stripeConfig().ready} />
+            <CheckoutFlow
+              source={shop.source}
+              cardReady={stripeConfig().ready}
+              tipPresets={shop.tipPresetsCents}
+            />
           </Suspense>
         </div>
       </div>

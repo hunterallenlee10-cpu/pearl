@@ -102,7 +102,11 @@ function Input({
  * Checkout: step 2 (your details) and step 3 (payment). Step 1 is the basket drawer. One checkout
  * pays for every basket at once; the server splits it into one order per pickup.
  */
-export function CheckoutFlow(props: { source: "database" | "fallback"; cardReady: boolean }) {
+export function CheckoutFlow(props: {
+  source: "database" | "fallback";
+  cardReady: boolean;
+  tipPresets?: readonly number[];
+}) {
   // the basket and saved details live in the browser, so render only once there
   const mounted = useMounted();
   if (!mounted) return <p className="text-crust-soft">Loading your basket…</p>;
@@ -118,7 +122,14 @@ function readDetails(): Details {
   }
 }
 
-function CheckoutSteps({ source }: { source: "database" | "fallback"; cardReady: boolean }) {
+function CheckoutSteps({
+  source,
+  tipPresets,
+}: {
+  source: "database" | "fallback";
+  cardReady: boolean;
+  tipPresets?: readonly number[];
+}) {
   const s = useBasket();
   const router = useRouter();
   const params = useSearchParams();
@@ -443,7 +454,7 @@ function CheckoutSteps({ source }: { source: "database" | "fallback"; cardReady:
             )}
 
             {choice === "online" && sum.tipsAllowed && (
-              <TipPicker value={s.tipCents} onChange={(c) => basket.setTip(c)} />
+              <TipPicker value={s.tipCents} onChange={(c) => basket.setTip(c)} presets={tipPresets} />
             )}
 
             <dl className="border-crust/15 space-y-1 border-t pt-4">

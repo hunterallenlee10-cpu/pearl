@@ -436,3 +436,38 @@ html.lenis body {
     display: none !important;
   }
 }
+
+/* ── Dashboard (/admin): the public nav and footer step aside; the site itself is unchanged ── */
+body:has([data-admin-shell]) [data-nav],
+body:has([data-admin-shell]) > footer {
+  display: none;
+}
+.admin-field {
+  width: 100%;
+  min-height: 2.875rem;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgb(91 58 36 / 0.28);
+  background: var(--color-flour);
+  padding: 0.6rem 0.85rem;
+  font-size: 1rem;
+  color: var(--color-espresso);
+}
+.admin-field:focus-visible {
+  outline: 2px solid var(--color-crust);
+  outline-offset: 2px;
+}
+.admin-card {
+  border-radius: 1.25rem;
+  background: #fff;
+  box-shadow:
+    0 1px 0 rgb(91 58 36 / 0.06),
+    0 0 0 1px rgb(91 58 36 / 0.1);
+}
+@media print {
+  [data-admin-chrome] {
+    display: none !important;
+  }
+  [data-admin-shell] {
+    padding: 0 !important;
+  }
+}

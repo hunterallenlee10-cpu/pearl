@@ -65,4 +65,6 @@ export type ShopData = {
   drops: ShopDrop[];
   /** When the data was read (ISO), for the countdown's first render. */
   at: string;
+  /** Her tip buttons, from the dashboard's settings. */
+  tipPresetsCents?: number[];
 };

@@ -362,6 +362,18 @@ export async function cancelOrder(token: string, orderId: string, now = new Date
       message: "The free cancellation window has passed. Please email me and I'll see what I can do.",
     };
 
+  return cancelOrderById(orderId, "customer", now);
+}
+
+/**
+ * Cancels one order: card payments are refunded in full through Stripe, pay-at-pickup and unpaid
+ * orders are released. Used by the customer's cancel link and by the dashboard (no cut-off there).
+ */
+export async function cancelOrderById(
+  orderId: string,
+  reason: "customer" | "baker",
+  now = new Date(),
+): Promise<CancelResult> {
   // Look the order up again with its payment details (never sent to the browser).
   const { data: row, error } = await db()
     .from("orders")
@@ -371,7 +383,14 @@ export async function cancelOrder(token: string, orderId: string, now = new Date
   if (error) throw error;
 
   if (row.status === "paid" && row.payment_method === "online") {
-    if (!row.stripe_payment_intent) return { ok: false, message: "Please email me to cancel this one." };
+    if (!row.stripe_payment_intent)
+      return {
+        ok: false,
+        message:
+          reason === "customer"
+            ? "Please email me to cancel this one."
+            : "This card payment has no Stripe record to refund. Refund it from Stripe directly.",
+      };
     const amount = row.total_cents - row.refunded_cents;
     const refund = amount > 0 ? await refundPayment(row.stripe_payment_intent, amount, orderId) : null;
     const { error: e2 } = await db()
@@ -381,7 +400,7 @@ export async function cancelOrder(token: string, orderId: string, now = new Date
         refunded_cents: row.total_cents,
         stripe_refund_id: refund?.id ?? null,
         cancelled_at: now.toISOString(),
-        cancelled_reason: "customer",
+        cancelled_reason: reason,
       })
       .eq("id", orderId)
       .eq("status", "paid");
@@ -395,11 +414,17 @@ export async function cancelOrder(token: string, orderId: string, now = new Date
     .update({
       status: "cancelled",
       cancelled_at: now.toISOString(),
-      cancelled_reason: "customer",
+      cancelled_reason: reason,
       reservation_expires_at: null,
     })
     .eq("id", orderId)
-    .in("status", ["pay_at_pickup", "pending_payment"])
+    // an at-pickup order she already marked paid can be cancelled too; she refunds that cash herself
+    .in(
+      "status",
+      row.payment_method === "at_pickup"
+        ? ["pay_at_pickup", "pending_payment", "paid"]
+        : ["pay_at_pickup", "pending_payment"],
+    )
     .select("id");
   if (e3) throw e3;
   if (updated?.length) await onOrderCancelled(orderId);
