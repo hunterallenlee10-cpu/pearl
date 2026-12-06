@@ -18,20 +18,26 @@
     "todo": "node scripts/content-todo.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "@vercel/analytics": "^2.0.1",
     "gsap": "^3.15.1",
     "lenis": "^1.3.27",
     "next": "^16.4.5",
+    "postgres": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "resend": "^6.37.0",
+    "stripe": "^23.2.0",
     "suncalc": "^1.9.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.6",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/suncalc": "^1.9.2",
@@ -41,7 +47,9 @@
     "potrace": "^2.1.8",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "qrcode": "^1.5.4",
     "sharp": "^0.35.5",
+    "supabase": "^3.5.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vitest": "^5.1.0"
